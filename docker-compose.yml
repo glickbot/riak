@@ -1,0 +1,54 @@
+services:
+  riak-node1:
+    image: riak:local
+    hostname: riak-node1
+    tty: true
+    networks:
+      riak-net:
+        aliases:
+          - riak-node1
+    ports:
+      - "8087:8087"
+      - "8098:8098"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+  riak-node2:
+    image: riak:local
+    hostname: riak-node2
+    tty: true
+    environment:
+      - CLUSTER_SEED_HOST=riak-node1
+    depends_on:
+      - riak-node1
+    networks:
+      riak-net:
+        aliases:
+          - riak-node2
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+  riak-node3:
+    image: riak:local
+    hostname: riak-node3
+    tty: true
+    environment:
+      - CLUSTER_SEED_HOST=riak-node1
+    depends_on:
+      - riak-node1
+    networks:
+      riak-net:
+        aliases:
+          - riak-node3
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+networks:
+  riak-net:
+    driver: bridge
